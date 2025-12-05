@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booknest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login/Signup Modal -->
+    <div id="authModal" class="modal active">
+        <div class="modal-content auth-modal">
+            <div class="auth-container">
+                <div class="auth-header">
+                    <h1><i class="fas fa-book-open"></i> Booknest</h1>
+                    <p>Welcome to the digital library</p>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form active">
+                    <h2>Login</h2
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginRole">Role</label>
+                        <select id="loginRole" required>
+                            <option value="">Select Role</option>
+                            <option value="student">Student</option>
+                            <option value="librarian">Librarian</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                                                <button type="submit" class="btn btn-primary">Login</button>
+                            <p class="auth-switch">
+                                Don't have an account? <a href="#" onclick="switchAuth('signup')">Sign up</a>
+                                <br>
+                                <a href="#" onclick="showPasswordReset()">Forgot Password?</a>
+                            </p>
+                </form>
+
+                <!-- Signup Form -->
+                <form id="signupForm" class="auth-form">
+                    <h2>Sign Up</h2>
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupRole">Role</label>
+                        <select id="signupRole" required>
+                            <option value="">Select Role</option>
+                        <option value="student">Student</option>
+                        <option value="librarian">Librarian</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                    <button type="submit" class="btn btn-primary">Sign Up</button>
+                    <p class="auth-switch">Already have an account? <a href="#" onclick="switchAuth('login')">Login</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1><i class="fas fa-book-open"></i> Booknest</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <span id="userName"></span>
+                        <span id="userRole" class="role-badge"></span>
+                    </div>
+                                            <div class="notifications">
+                            <i class="fas fa-bell" id="notificationIcon"></i>
+                            <span id="notificationCount" class="notification-badge hidden">0</span>
+                        </div>
+                        <button class="btn btn-outline" onclick="toggleTheme()" id="themeToggle">
+                            <i class="fas fa-moon"></i> Dark Mode
+                        </button>
+                        <button class="btn btn-outline" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+            </div>
+        </div>
+    </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="nav-content">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </button>
+                <button class="nav-item" data-tab="books">
+                    <i class="fas fa-book"></i> Books
+                </button>
+                <button class="nav-item" data-tab="issue-return">
+                    <i class="fas fa-exchange-alt"></i> Issue/Return
+                </button>
+                <button class="nav-item" data-tab="my-books">
+                    <i class="fas fa-user-graduate"></i> My Books
+                </button>
+                <button class="nav-item admin-only" data-tab="users">
+                    <i class="fas fa-users"></i> Users
+                </button>
+                <button class="nav-item admin-only" data-tab="reports">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </button>
+                <button class="nav-item" data-tab="profile">
+                    <i class="fas fa-user"></i> Profile
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="dashboard-header">
+                    <h2>Dashboard</h2>
+                    <p>Welcome back, <span id="dashboardUserName"></span>!</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Total Books</h3>
+                            <p id="totalBooks">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Available Books</h3>
+                            <p id="availableBooks">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Total Users</h3>
+                            <p id="totalUsers">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Overdue Books</h3>
+                            <p id="overdueBooks">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-sections">
+                    <div class="section-card">
+                        <h3>Recent Activities</h3>
+                        <div id="recentActivities" class="activity-list">
+                            <p class="no-data">No recent activities</p>
+                        </div>
+                    </div>
+                    
+                    <div class="section-card">
+                        <h3>Quick Actions</h3>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" onclick="openModal('addBookModal')">
+                                <i class="fas fa-plus"></i> Add Book
+                            </button>
+                            <button class="btn btn-success" onclick="switchTab('issue-return')">
+                                <i class="fas fa-exchange-alt"></i> Issue Book
+                            </button>
+                            <button class="btn btn-info" onclick="switchTab('books')">
+                                <i class="fas fa-search"></i> Search Books
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Books Tab -->
+            <div id="books" class="tab-content">
+                <div class="page-header">
+                    <h2>Book Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('addBookModal')">
+                        <i class="fas fa-plus"></i> Add New Book
+                    </button>
+                </div>
+
+                <div class="search-filters">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="bookSearch" placeholder="Search books by title, author, or ISBN..." autocomplete="off">
+                        <div id="searchSuggestions" class="search-suggestions hidden"></div>
+                    </div>
+                    <div class="filters">
+                        <select id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <option value="fiction">Fiction</option>
+                            <option value="non-fiction">Non-Fiction</option>
+                            <option value="science">Science</option>
+                            <option value="technology">Technology</option>
+                            <option value="history">History</option>
+                            <option value="literature">Literature</option>
+                            <option value="romance">Romance</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="science-fiction">Science Fiction</option>
+                            <option value="philosophy">Philosophy</option>
+                            <option value="drama">Drama</option>
+                            <option value="historical-fiction">Historical Fiction</option>
+                        </select>
+                        <select id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="available">Available</option>
+                            <option value="borrowed">Borrowed</option>
+                        </select>
+                        <select id="yearFilter">
+                            <option value="">All Years</option>
+                            <option value="2020-2024">2020-2024</option>
+                            <option value="2010-2019">2010-2019</option>
+                            <option value="2000-2009">2000-2009</option>
+                            <option value="1990-1999">1990-1999</option>
+                            <option value="1980-1989">1980-1989</option>
+                            <option value="1970-1979">1970-1979</option>
+                            <option value="1960-1969">1960-1969</option>
+                            <option value="1950-1959">1950-1959</option>
+                            <option value="1940-1949">1940-1949</option>
+                            <option value="1900-1939">1900-1939</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="booksList" class="books-grid">
+                    <!-- Books will be loaded here -->
+            </div>
+            </div>
+
+            <!-- Issue/Return Tab -->
+            <div id="issue-return" class="tab-content">
+                <div class="page-header">
+                    <h2>Issue & Return Books</h2>
+            </div>
+
+                <div class="issue-return-container">
+                    <div class="issue-section">
+                        <h3>Issue Book</h3>
+                        <form id="issueForm" class="issue-form">
+                                                        <div class="form-group">
+                                <label for="issueBookSelect">Select Book</label>
+                                <select id="issueBookSelect" required>
+                                    <option value="">Choose a book...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="issueUserSelect">Select User</label>
+                                <select id="issueUserSelect" required>
+                                    <option value="">Choose a user...</option>
+                </select>
+            </div>
+                            <div class="form-group">
+                                <label for="issueDate">Issue Date</label>
+                                <input type="date" id="issueDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="dueDate">Due Date</label>
+                                <input type="date" id="dueDate" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Issue Book</button>
+                        </form>
+                    </div>
+
+                    <div class="return-section">
+                        <h3>Return Book</h3>
+                        <div id="borrowedBooksList" class="borrowed-books-list">
+                            <!-- Borrowed books will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Books Tab -->
+            <div id="my-books" class="tab-content">
+                <div class="page-header">
+                    <h2>My Books</h2>
+                    <button class="btn btn-primary" onclick="openModal('bookRequestModal')">
+                        <i class="fas fa-plus"></i> Request New Book
+                    </button>
+                </div>
+
+                <div class="my-books-tabs">
+                    <button class="tab-btn active" data-section="borrowed">Borrowed Books</button>
+                    <button class="tab-btn" data-section="requests">Book Requests</button>
+                    <button class="tab-btn" data-section="history">Borrowing History</button>
+                </div>
+
+                <div id="myBorrowedBooks" class="my-books-section active">
+                    <!-- User's borrowed books will be loaded here -->
+                </div>
+
+                <div id="myBookRequests" class="my-books-section">
+                    <!-- User's book requests will be loaded here -->
+                </div>
+
+                <div id="myBorrowingHistory" class="my-books-section">
+                    <!-- User's borrowing history will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Users Tab (Admin Only) -->
+            <div id="users" class="tab-content">
+                <div class="page-header">
+                    <h2>User Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('addUserModal')">
+                        <i class="fas fa-plus"></i> Add New User
+                    </button>
+                </div>
+
+                <div id="usersList" class="users-grid">
+                    <!-- Users will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Reports Tab (Admin Only) -->
+            <div id="reports" class="tab-content">
+                <div class="page-header">
+                    <h2>Reports & Analytics</h2>
+                    <button class="btn btn-primary" onclick="generateReport()">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>Borrowing Statistics</h3>
+                        <div id="borrowingStats" class="stats-content">
+                            <!-- Stats will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>Overdue Books</h3>
+                        <div id="overdueList" class="overdue-content">
+                            <!-- Overdue books will be loaded here -->
+                        </div>
+            </div>
+                    
+                    <div class="report-card">
+                        <h3>Fine Collection</h3>
+                        <div id="fineStats" class="fine-content">
+                            <!-- Fine statistics will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profile" class="tab-content">
+                <div class="page-header">
+                    <h2>My Profile</h2>
+                </div>
+
+                <div class="profile-container">
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="profile-info">
+                                <h3 id="profileName"></h3>
+                                <p id="profileEmail"></p>
+                                <span id="profileRole" class="role-badge"></span>
+                            </div>
+                        </div>
+                        
+                        <form id="profileForm" class="profile-form">
+                            <div class="form-group">
+                                <label for="profileNameInput">Full Name</label>
+                                <input type="text" id="profileNameInput" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profileEmailInput">Email</label>
+                                <input type="email" id="profileEmailInput" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profilePassword">New Password (leave blank to keep current)</label>
+                                <input type="password" id="profilePassword">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+            </div>
+
+    <!-- Modals -->
+
+    <!-- Add Book Modal -->
+    <div id="addBookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Book</h3>
+                <button class="close-btn" onclick="closeModal('addBookModal')">&times;</button>
+            </div>
+            <form id="addBookForm">
+                <div class="form-group">
+                    <label for="bookTitle">Title</label>
+                    <input type="text" id="bookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookAuthor">Author</label>
+                    <input type="text" id="bookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookISBN">ISBN</label>
+                    <input type="text" id="bookISBN" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookCategory">Category</label>
+                                            <select id="bookCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="fiction">Fiction</option>
+                            <option value="non-fiction">Non-Fiction</option>
+                            <option value="science">Science</option>
+                            <option value="technology">Technology</option>
+                            <option value="history">History</option>
+                            <option value="literature">Literature</option>
+                            <option value="romance">Romance</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="science-fiction">Science Fiction</option>
+                            <option value="philosophy">Philosophy</option>
+                            <option value="drama">Drama</option>
+                            <option value="historical-fiction">Historical Fiction</option>
+                        </select>
+                </div>
+                <div class="form-group">
+                    <label for="bookYear">Publication Year</label>
+                    <input type="number" id="bookYear" min="1000" max="2024" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookCopies">Number of Copies</label>
+                    <input type="number" id="bookCopies" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookDescription">Description</label>
+                    <textarea id="bookDescription" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addBookModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Book Modal -->
+    <div id="editBookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Book</h3>
+                <button class="close-btn" onclick="closeModal('editBookModal')">&times;</button>
+            </div>
+            <form id="editBookForm">
+                <input type="hidden" id="editBookId">
+                <div class="form-group">
+                    <label for="editBookTitle">Title</label>
+                    <input type="text" id="editBookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="editBookAuthor">Author</label>
+                    <input type="text" id="editBookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label for="editBookISBN">ISBN</label>
+                    <input type="text" id="editBookISBN" required>
+                </div>
+                <div class="form-group">
+                    <label for="editBookCategory">Category</label>
+                                            <select id="editBookCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="fiction">Fiction</option>
+                            <option value="non-fiction">Non-Fiction</option>
+                            <option value="science">Science</option>
+                            <option value="technology">Technology</option>
+                            <option value="history">History</option>
+                            <option value="literature">Literature</option>
+                            <option value="romance">Romance</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="science-fiction">Science Fiction</option>
+                            <option value="philosophy">Philosophy</option>
+                            <option value="drama">Drama</option>
+                            <option value="historical-fiction">Historical Fiction</option>
+                        </select>
+                </div>
+                <div class="form-group">
+                    <label for="editBookYear">Publication Year</label>
+                    <input type="number" id="editBookYear" min="1000" max="2024" required>
+                </div>
+                <div class="form-group">
+                    <label for="editBookCopies">Number of Copies</label>
+                    <input type="number" id="editBookCopies" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="editBookDescription">Description</label>
+                    <textarea id="editBookDescription" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editBookModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <button class="close-btn" onclick="closeModal('addUserModal')">&times;</button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label for="newUserName">Full Name</label>
+                    <input type="text" id="newUserName" required>
+                </div>
+                <div class="form-group">
+                    <label for="newUserEmail">Email</label>
+                    <input type="email" id="newUserEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="newUserPassword">Password</label>
+                    <input type="password" id="newUserPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="newUserRole">Role</label>
+                    <select id="newUserRole" required>
+                        <option value="">Select Role</option>
+                        <option value="student">Student</option>
+                        <option value="librarian">Librarian</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addUserModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Book Request Modal -->
+    <div id="bookRequestModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Request New Book</h3>
+                <button class="close-btn" onclick="closeModal('bookRequestModal')">&times;</button>
+            </div>
+            <form id="bookRequestForm">
+                <div class="form-group">
+                    <label for="requestBookTitle">Book Title</label>
+                    <input type="text" id="requestBookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="requestBookAuthor">Author</label>
+                    <input type="text" id="requestBookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label for="requestBookReason">Reason for Request</label>
+                    <textarea id="requestBookReason" rows="3" placeholder="Why do you need this book?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="requestPriority">Priority</label>
+                    <select id="requestPriority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('bookRequestModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="notificationsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Notifications</h3>
+                <button class="close-btn" onclick="closeModal('notificationsModal')">&times;</button>
+            </div>
+            <div id="notificationsList" class="notifications-list">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Reset Modal -->
+    <div id="passwordResetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reset Password</h3>
+                <button class="close-btn" onclick="closeModal('passwordResetModal')">&times;</button>
+            </div>
+            <form id="passwordResetForm">
+                <div class="form-group">
+                    <label for="resetEmail">Email Address</label>
+                    <input type="email" id="resetEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="resetRole">Role</label>
+                    <select id="resetRole" required>
+                        <option value="">Select Role</option>
+                        <option value="student">Student</option>
+                        <option value="librarian">Librarian</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('passwordResetModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Action</h3>
+                <button class="close-btn" onclick="closeModal('confirmationModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmationMessage"></p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('confirmationModal')">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmActionBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
